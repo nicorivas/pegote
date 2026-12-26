@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegote</title>
+<meta name="claude:search" content="Juego de arcade en 3D: un cubo de chicle rueda paso a paso por la grilla de un jardín, se le pega todo lo que es más chico que él y crece al doble, de 5 cm hasta poder comerse los árboles, contra un reloj de tres minutos. Tiene laberintos donde solo se entra siendo chico, cadenas de objetos de la misma familia que multiplican los puntos y una tabla de récords. Juego de rodar, pegar y crecer, de puntaje.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="El jardín"></canvas>
+
+<div id="hud" hidden>
+  <div id="tl"><b id="time">3:00</b><span id="tbonus"></span></div>
+  <div id="tr">
+    <div class="score"><span>Puntos</span><b id="score">0</b><span id="best"></span></div>
+    <div class="btns">
+      <button id="pauseBtn" aria-label="Pausa"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
+      <button id="mute" aria-label="Silenciar" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="off" d="m22 9-6 6M16 9l6 6"/></svg></button>
+    </div>
+  </div>
+  <div id="bl"><b id="size">5 cm</b><div id="bar"><i id="fill"></i></div><span id="next"></span></div>
+  <div id="br" hidden><span id="chainName"></span><b id="chainMult"></b><div id="life"><i id="chainLife"></i></div></div>
+  <div id="imp" hidden><span>Impulso</span><div class="segs"><i></i><i></i><i></i><i></i></div><em id="impMult"></em><strong id="streak"></strong></div>
+  <div id="toast"></div>
+  <div id="pops"></div>
+  <div id="banner"></div>
+</div>
+
+<div id="menu" class="over">
+  <div class="panel">
+    <div class="title">
+      <svg class="gum" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" fill="#f49ab8"/><rect x="11" y="13" width="4" height="7" fill="#3b3640"/><rect x="25" y="13" width="4" height="7" fill="#3b3640"/><rect x="17" y="25" width="6" height="2.5" fill="#d9577d"/><rect x="5" y="22" width="5" height="3" fill="#f7b9cd"/><rect x="30" y="22" width="5" height="3" fill="#f7b9cd"/></svg>
+      <h1>Pegote</h1>
+    </div>
+    <p>Eres un cubo de chicle. Rueda por el jardín: todo lo que sea más chico que tú se te pega, y al juntar suficiente creces al doble. Tienes <span id="minutos">tres</span> minutos.</p>
+    <ul>
+      <li>Flechas o WASD para rodar. En el teléfono, desliza y mantén el dedo.</li>
+      <li>Lo que es más grande que tú no deja pasar, y te dice cuánto tienes que medir.</li>
+      <li>Subes escalones de hasta tu alto: la terraza, una silla, las jardineras, la repisa del galpón. Bajo la terraza y en la casa del perro solo cabes siendo chico. Hay relojes que dan tiempo.</li>
+      <li>Pegar seguido cosas de la misma familia multiplica los puntos.</li>
+      <li class="ritmo-only"><b>Modo ritmo.</b> Rueda como un resorte: aprieta la tecla siguiente cuando el cubo y el marco del suelo se ponen amarillos, justo antes de aterrizar, y el cubo sigue sin parar y gana impulso. Con impulso vas más rápido, subes más alto que tú, saltas huecos y los puntos valen hasta el triple; bajar también carga. Apretar antes de tiempo, mantener la tecla o quedarte quieto lo gasta; chocar lo pierde.</li>
+    </ul>
+    <div class="row start"><button id="play" class="main">Jugar</button><label class="toggle"><input type="checkbox" id="ritmoToggle"> Modo ritmo (prueba)</label></div>
+    <h2>Récords</h2>
+    <ol id="records" class="records"></ol>
+  </div>
+</div>
+
+<div id="pause" class="over" hidden>
+  <div class="panel small">
+    <h1>Pausa</h1>
+    <div class="row"><button id="resume" class="main">Seguir</button><button id="restart">Reiniciar</button></div>
+    <p class="keys">Esc sigue · R reinicia · M silencia</p>
+  </div>
+</div>
+
+<div id="end" class="over" hidden>
+  <div class="panel">
+    <h1 id="endTitle">Se acabó el tiempo</h1>
+    <p class="big" id="endScore">0</p>
+    <dl id="endStats"></dl>
+    <button id="again" class="main">Otra vez</button>
+    <h2>Récords</h2>
+    <ol id="endRecords" class="records"></ol>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

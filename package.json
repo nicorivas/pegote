@@ -1,0 +1,14 @@
+{
+  "name": "pegote",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/sim.test.mjs && node tests/modelos.test.mjs && node tests/movimiento.test.mjs && node tests/parque.test.mjs",
+    "ver": "node tools/ver.mjs",
+    "equilibrio": "node tools/equilibrio.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "three": "^0.170.0"
+  }
+}

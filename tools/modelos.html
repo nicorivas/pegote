@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pegote · modelos</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #dfe8e6; font: 12px system-ui, sans-serif; color: #33283a; overflow: hidden; }
+  canvas { display: block; }
+  .l { position: absolute; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none; }
+  .l b { font-weight: 600; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// La hoja de modelos: cada tipo suelto, en su caja (alambre gris), ordenados por tamaño y escalados
+// para que todos se vean. Sirve para revisar formas y colores sin jugar: tools/ver.mjs modelos.
+import * as THREE from 'three';
+import { TYPES } from '../src/level.js';
+import { MAT, geomFor } from '../src/objects.js';
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight);
+r.shadowMap.enabled = true;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#dfe8e6');
+scene.add(new THREE.HemisphereLight('#d3e4f2', '#6f6343', 1.2));
+const sun = new THREE.DirectionalLight('#ffeed6', 2.6); sun.position.set(5, 8, 6); scene.add(sun);
+
+const list = Object.entries(TYPES).sort((a, b) => Math.max(...a[1].d) - Math.max(...b[1].d));
+const cols = 13, cell = 3.1;
+const aspect = innerWidth / innerHeight, rows = Math.ceil(list.length / cols);
+const cam = new THREE.OrthographicCamera(-cols * cell / 2, cols * cell / 2, cols * cell / 2 / aspect, -cols * cell / 2 / aspect, 0.1, 100);
+cam.position.set(0, 18, 26); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+list.forEach(([t, ty], i) => {
+  const k = 2 / Math.max(...ty.d);
+  const x = (i % cols - cols / 2 + 0.5) * cell, z = (Math.floor(i / cols) - rows / 2 + 0.5) * cell * 1.55;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); scene.add(g);
+  g.add(new THREE.Mesh(geomFor(t, 0), MAT));
+  const [w, h, d] = ty.d;
+  const bx = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: '#8a8580' }));
+  bx.position.y = h / 2; g.add(bx);
+  const v = new THREE.Vector3(x, 0, z + 1.1).project(cam);
+  const l = document.createElement('div'); l.className = 'l';
+  l.innerHTML = `<b>${ty.n}</b> ${w}×${h}×${d}`;
+  l.style.left = `${(v.x + 1) / 2 * 100}%`; l.style.top = `${(1 - v.y) / 2 * 100}%`;
+  document.body.appendChild(l);
+});
+r.render(scene, cam);
+const ok = document.createElement('i'); ok.id = 'listo'; document.body.appendChild(ok);
+</script>
+</body>
+</html>

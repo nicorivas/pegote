@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pegote · prueba de movimiento</title>
+<meta name="claude:search" content="Mapa de prueba de movimiento del juego Pegote: un cubo de gelatina que se mueve por una grilla a toques, salta a tiempo, trepa y cae, con alturas de prueba, un parque de plataformas (plataformas móviles, ascensores, baldosas que caen, cintas, hielo, resortes, pinchos, sierras, aplastadores, bichos y un rebote que sale de cuánto se aplasta la gelatina) y un panel para afinar cada valor en vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root { --ink: #33283a; --paper: #fff6e6; --gum: #f49ab8; --coral: #ff6f61; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #bfe2f2; color: var(--ink); font: 15px/1.4 Fredoka, system-ui, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.box { position: fixed; background: var(--paper); border: 2px solid var(--ink); }
+#ayuda { left: 16px; top: 16px; padding: 10px 14px; max-width: 330px; max-height: calc(100% - 215px); overflow-y: auto; }
+#ayuda h1 { font-size: 18px; margin: 0 0 4px; }
+#ayuda p { margin: 0 0 6px; font-size: 14px; }
+#ayuda ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+#ayuda li { margin: 2px 0; }
+#ayuda details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+#velbox { left: 16px; bottom: 16px; width: 220px; padding: 6px 12px; font-size: 13px; }
+#velbox div { height: 10px; border: 2px solid var(--ink); margin-top: 4px; }
+#vel { display: block; height: 100%; width: 0; background: var(--gum); }
+#salto { float: right; font-weight: 600; }
+#salto.justo { color: #b07a00; }
+#salto.falla { color: #8a8a8a; }
+#salto.golpe { color: #c43c2c; }
+#cuenta { display: block; font-size: 12px; min-height: 0; }
+#estbox { left: 50%; transform: translateX(-50%); bottom: 16px; max-width: 560px; padding: 6px 12px; font-size: 14px; }
+#estbox:empty { display: none; }
+#zzbox { left: 16px; bottom: 74px; width: 220px; padding: 6px 12px; font-size: 13px; }
+#zzbox .t { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#zzbox .m { font-size: 12px; }
+#zzbox .marcas { display: grid; grid-template-columns: 1fr auto; font-size: 12px; margin-top: 2px; }
+#zzbox .marcas b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#panel { right: 16px; top: 16px; bottom: 16px; width: 320px; padding: 8px 14px 12px; overflow-y: auto; }
+#panel h2 { font-size: 15px; margin: 10px 0 4px; border-bottom: 2px solid var(--ink); }
+#panel .row { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0; font-size: 13px; }
+#panel .row b { font-weight: 600; font-size: 12px; }
+#panel .row input { grid-column: 1 / -1; width: 100%; accent-color: #d9577d; margin: 2px 0 0; }
+#panel .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#panel button { font: inherit; font-size: 13px; color: inherit; background: var(--paper); border: 2px solid var(--ink); padding: 4px 10px; cursor: pointer; border-radius: 0; }
+#panel button:hover { background: #fde3ec; }
+#panel textarea { width: 100%; margin-top: 8px; font: 11px ui-monospace, monospace; }
+#mostrar { right: 16px; top: 16px; font: inherit; font-size: 13px; color: inherit; padding: 4px 10px; cursor: pointer; border-radius: 0; display: none; z-index: 2; }
+body[data-modelo="fisica"] .solo-animada, body[data-modelo="animada"] .solo-fisica { display: none; }
+#panel .modelo { margin: 4px 0 2px; }
+body[data-modelo="fisica"] .modelo [data-m="fisica"], body[data-modelo="animada"] .modelo [data-m="animada"] { background: var(--gum); }
+body.sin-panel #panel, body.sin-panel #ayuda { display: none; }
+body.sin-panel #mostrar { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Mapa de prueba de movimiento"></canvas>
+<div id="ayuda" class="box">
+  <h1>Prueba de movimiento</h1>
+  <p>Flechas o WASD, a toques: cada toque es una celda, y mantener la tecla no repite. Los toques que das mientras se mueve los hace en orden sin parar: seguidos hacia el mismo lado acelera; de lado dobla en el centro; la contraria para y vuelve. Si no tocas más, para justo en la celda. Chocar fuerte lo deja aturdido un instante. Lo que mide medio (bloques y rejas) lo pasa encaramándose como oruga; lo que mide uno, trepando y dándose vuelta.</p>
+  <p>Espacio salta, pero solo en el momento justo: cuando el cubo pasa o llega al centro de una celda. Cada celda se ilumina al pisarla, con el máximo en ese momento (amarilla dentro del margen). Fuera del momento no salta, corta la racha y no vale otro espacio hasta el momento siguiente. Los saltos seguidos van más lejos: uno, dos y tres celdas; para cruzar una zanja hace falta el segundo. Abajo dice cuán temprano o tarde fue cada espacio, en centésimas de segundo (cs).</p>
+  <p>Al este, el parque de plataformas: 1 a 9 y 0 te llevan a cada estación, y abajo dice qué probar en ella. Un golpe te empuja una celda atrás; la lava te devuelve a la última bandera. B lleva al rebote: ahí el largo del salto sale de cuánto se aplasta la gelatina.</p>
+  <p>R vuelve al comienzo · G a la salida del zigzag · Z aleja la cámara · H esconde los paneles. Los valores se guardan en este navegador.</p>
+  <details><summary>Qué hay en el mapa</summary><ul id="zonas"></ul></details>
+</div>
+<div id="zzbox" class="box">Zigzag <span class="m" id="zz-msg"></span><div class="t" id="zz-t">—</div>
+  <div class="marcas"><span>Tu mejor</span><b id="zz-mejor">—</b><span>El del bot (perfecto)</span><b id="zz-bot">—</b></div></div>
+<div id="estbox" class="box"></div>
+<div id="velbox" class="box">Velocidad <span id="salto"></span><div><i id="vel"></i></div><span id="cuenta"></span></div>
+<div id="panel" class="box"></div>
+<button id="mostrar" class="box" type="button">Valores</button>
+<script type="module" src="prueba/main.js"></script>
+</body>
+</html>
